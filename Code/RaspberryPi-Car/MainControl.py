@@ -263,8 +263,9 @@ def main():
         except KeyboardInterrupt:
             tcpServer.close()
             oled.clear()
+            clear()
             print("close")
-            port = 0000
+            break
         except Exception as e1:
             tcpServer.close()
             oled.clear()
