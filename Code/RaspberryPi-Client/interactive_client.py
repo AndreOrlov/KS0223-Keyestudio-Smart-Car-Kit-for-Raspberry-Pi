@@ -1,7 +1,27 @@
 import socket
 import sys
+import platform
 
-HOST = '192.168.1.100'  # Замените на IP Raspberry Pi
+def getch():
+    """Читает один символ без ожидания Enter (кроссплатформенно)"""
+    if platform.system() == 'Windows':
+        # Windows
+        import msvcrt
+        return msvcrt.getch().decode('utf-8')
+    else:
+        # Unix/Linux/Mac
+        import tty
+        import termios
+        fd = sys.stdin.fileno()
+        old_settings = termios.tcgetattr(fd)
+        try:
+            tty.setraw(fd)
+            ch = sys.stdin.read(1)
+        finally:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        return ch
+
+HOST = '192.168.1.54'  # Замените на IP Raspberry Pi
 PORT = 5051
 
 commands = {
@@ -34,17 +54,20 @@ try:
     client.connect((HOST, PORT))
     print(f"Подключено к {HOST}:{PORT}")
 
+    print("\nГотов к приему команд (нажмите клавишу)...")
+
     while True:
-        cmd = input("\nВведите команду: ").strip().lower()
+        cmd = getch().lower()
 
         if cmd == 'q':
+            print("\nВыход...")
             break
 
         if cmd in commands:
             client.send(commands[cmd].encode())
-            print(f"Отправлено: {commands[cmd]}")
+            print(f"\r{commands[cmd]:<20}", end='', flush=True)
         else:
-            print("Неизвестная команда")
+            print(f"\r? Неизвестная команда [{cmd}]", end='', flush=True)
 
     client.close()
 except Exception as e:

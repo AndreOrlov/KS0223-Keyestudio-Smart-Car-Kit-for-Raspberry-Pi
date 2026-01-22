@@ -152,8 +152,8 @@ def getLocalIp():
     finally:
         s.close()
     return ip
-    
-    
+
+
 def cameraAction(command):
     global angle1
     global angle2
@@ -167,7 +167,7 @@ def cameraAction(command):
         servoPulse(servoPin2, angle1)
         if(angle1 >= 180):
             angle1 = 180
-        
+
     elif command=='CamLeft':
         angle2 = angle2 + 1
         servoPulse(servoPin3, angle2)
@@ -204,7 +204,7 @@ def setCameraAction(command):
     else:
         return 'CamStop'
 
-            
+
 
 def main():
     ks = 'keyestudio'
